@@ -85,8 +85,8 @@ const float POT_POS = PI;        // m2/m4: ±π rad (±meia volta)
 struct CtrlZ { float b0, b1, b2, a1, a2; };
 
 // Padrões calculados por projeto/lgr.py
-CtrlZ ctrlVel = { 0.010070f, -0.003592f, 0.0f, -1.0f, 0.0f };   // PI de velocidade (lgr.py)
-CtrlZ ctrlPos = { 0.897000f, -0.319938f, 0.0f, 0.0f, 0.0f };     // avanço de posição (lgr.py)
+CtrlZ ctrlVel = { 0.010684f, -0.000827f, 0.0f, -1.0f, 0.0f };   // PI de velocidade (lgr.py: ts 0,2 s, Mp 10 %)
+CtrlZ ctrlPos = { 0.504454f, -0.179926f, 0.0f, -0.323230f, 0.0f }; // avanço de posição (lgr.py: ts 0,2 s, Mp 10 %)
 
 // Espaço de estados
 //   velocidade: u = -k1*w + ki*xi + nv*r,      xi[k+1] = xi[k] + Ts*(r - w)

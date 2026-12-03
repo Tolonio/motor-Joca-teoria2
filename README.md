@@ -34,6 +34,7 @@ ganho **pela serial, sem recompilar**, usando o painel gráfico (`interface/pain
 
 6. [Estrutura do repositório](#estrutura-do-repositório) · [Início rápido](#início-rápido) · [Como o sistema funciona](#como-o-sistema-funciona-resumo) · [Resultados na bancada](#resultados-na-bancada) · [Comandos da serial](#comandos-da-serial)
 7. Documentação detalhada:
+   - [docs/00-trabalho-etapa1.md](docs/00-trabalho-etapa1.md): **trabalho CAT183: o que se pede, o que foi feito, como e como interpretar** (modelo da Tabela 1, T, ZOH, LGR, ensaios)
    - [docs/01-hardware.md](docs/01-hardware.md): circuito, encoder, PWM, potenciômetro, temporização
    - [docs/02-identificacao-e-lgr.md](docs/02-identificacao-e-lgr.md): **Etapa 1** passo a passo
    - [docs/03-espaco-de-estados.md](docs/03-espaco-de-estados.md): **Etapa 2** passo a passo
@@ -67,8 +68,8 @@ interpretação.
 | Modo | Controla | Potenciômetro define | Malha | Método | Resultado na bancada |
 |---|---|---|---|---|---|
 | m0 | tensão | −12 … +12 V | aberta | nenhum (u = ref) | parado abaixo de ~2,9 V; acima disso ω ≈ 46,8·(u − 2,94) rad/s |
-| m1 | velocidade | −350 … +350 rad/s | fechada | LGR, PI | acomoda em ~0,14 s, sobressinal ~2 %, erro < 1 rad/s |
-| m2 | posição | −π … +π rad | fechada | LGR, avanço | rápido (~0,1 s), mas pode parar até ~0,35 rad antes do alvo |
+| m1 | velocidade | −350 … +350 rad/s | fechada | LGR, PI | projeto: ts ≈ 0,2 s, Mp ≈ 10 % (ensaio anterior: ~0,14 s, ~2 %) |
+| m2 | posição | −π … +π rad | fechada | LGR, avanço | projeto: ts ≈ 0,2 s, Mp ≈ 10 %; o atrito pode parar o eixo antes do alvo |
 | m3 | velocidade | −350 … +350 rad/s | fechada | espaço de estados | igual ao m1 (~0,16 s, ~2 %) |
 | m4 | posição | −π … +π rad | fechada | espaço de estados + integrador | chega mais perto do alvo, mas devagar e aos trancos |
 
@@ -294,13 +295,17 @@ trabalhando. No m0, o "erro" mostrado no painel não tem significado: ele compar
 ## m1: velocidade, LGR (PI)
 
 **O que faz:** a cada 20 ms mede ω, calcula o erro `e = r − ω` e aplica um PI discreto,
-`C(z) = 0,01007 (z − 0,357)/(z − 1)`, projetado pelo Lugar Geométrico das Raízes. O "P" reage ao
+`C(z) = 0,01068 (z − 0,0774)/(z − 1)`, projetado pelo Lugar Geométrico das Raízes para ts ≈ 0,2 s e
+Mp ≤ 10 % ([passo a passo](docs/00-trabalho-etapa1.md#4-parte-1-controle-de-velocidade-pi-pelo-lgr)). O "P" reage ao
 erro do momento; o "I" acumula o erro até zerá-lo. O firmware também soma a compensação de atrito
 (`zm`/`zs`), para o controlador "enxergar" uma planta linear.
 
 ![m1](docs/figuras/modo_m1.png)
 
-**Como deveria ficar:** ω alcança a referência em ~0,14 s, com sobressinal de ~2 % e erro em
+> A figura e o texto "como fica" abaixo são do **projeto anterior**, `C(z) = 0,01007 (z − 0,357)/(z − 1)`.
+> Com o PI atual, espere ts ≈ 0,18 s e sobressinal de ~10 %.
+
+**Como deveria ficar (projeto anterior):** ω alcança a referência em ~0,14 s, com sobressinal de ~2 % e erro em
 regime zero (graças ao integrador).
 
 **Como fica:** **praticamente igual à simulação.** Em regime, u ≈ 5,3 V para 100 rad/s e ≈ 8,2 V
@@ -369,7 +374,9 @@ algo está errado.
 
 ## m2: posição, LGR (avanço)
 
-**O que faz:** mede θ e aplica um compensador de avanço, `C(z) = 0,897 (z − 0,357)/z`. O eixo se
+**O que faz:** mede θ e aplica um compensador de avanço, `C(z) = 0,5045 (z − 0,3567)/(z − 0,3232)`,
+projetado para ts ≈ 0,2 s e Mp ≤ 10 % ([passo a passo](docs/00-trabalho-etapa1.md#5-parte-2-controle-de-posição-avanço-pelo-lgr)).
+A figura abaixo é do projeto anterior, `C(z) = 0,897 (z − 0,357)/z`, mais rápido (~0,1 s). O eixo se
 comporta como um servo: vai até o ângulo pedido e para. Quando |erro| < 0,1 rad (`bp`), o controle
 desliga, para o motor não ficar "caçando" o alvo.
 
@@ -645,11 +652,13 @@ controle_motor/
 ├── interface/painel.py     painel gráfico: gráficos ao vivo, histórico de 30 min, botões, ganhos, CSV
 ├── projeto/
 │   ├── planta.py           modelo da planta + simulador não linear (usado por todos)
+│   ├── modelo_fisico.py    modelo do motor pela Tabela 1 do enunciado e redução de ordem
 │   ├── identificacao.py    obtém K, τ e a zona morta a partir de ensaios em malha aberta
 │   ├── lgr.py              ETAPA 1: projeto por LGR no plano z
 │   ├── espaco_estados.py   ETAPA 2: alocação de polos (Ackermann) + observador
 │   ├── compara.py          sobrepõe simulação e dados da bancada
 │   ├── figuras_modos.py    figuras do guia dos modos (simulação x bancada, m0 a m4)
+│   ├── figuras_etapa1.py   figuras e métricas (Mp, ts, erro) dos ensaios do trabalho
 │   ├── ensaio.py           ensaios automáticos pela linha de comando, sem o painel
 │   └── teste_posicao.py    teste estatístico do controle de posição (alvos aleatórios)
 ├── dados/                  ensaios gravados (CSV)
@@ -703,6 +712,7 @@ e acompanhe os gráficos. **● Gravar** salva um CSV em `dados/`.
 
 ```bash
 cd projeto
+python modelo_fisico.py      # 0) modelo pela Tabela 1 do enunciado (e redução de ordem)
 python identificacao.py      # 1) modelo da planta a partir de dados/degrau_malha_aberta_*.csv
 python lgr.py                # 2) Etapa 1: imprime os comandos "cv ..." e "cp ..."
 python espaco_estados.py     # 3) Etapa 2: imprime "ev ...", "ep ...", "ob ..."
@@ -737,11 +747,21 @@ Os detalhes e o *porquê* de cada escolha estão em [docs/](docs/).
 
 ## Resultados na bancada
 
+> **Controladores do trabalho (ts ≈ 0,2 s, Mp ≤ 10 %), ensaiados em 2026-12-03:**
+>
+> | Modo | Controlador | Resultado na bancada |
+> |---|---|---|
+> | m1 | PI `C(z) = 0,00989 (z − 0,0774)/(z − 1)` (reajustado para K = 50,5) | ts(5 %) ≈ 0,16 s, Mp médio 10,5 %, erro < 1 passo do encoder |
+> | m2 | Avanço `C(z) = 0,5045 (z − 0,3567)/(z − 0,3232)` + rampa `zr 10` | ts ≈ 0,1 s, Mp médio 4,7 %, erro ≤ 0,05 rad |
+>
+> Detalhes, figuras e interpretação em [docs/00-trabalho-etapa1.md](docs/00-trabalho-etapa1.md#b-o-que-foi-feito-e-os-resultados).
+> A tabela abaixo é dos controladores **anteriores**.
+
 | Modo | Controlador | Resultado (degrau 100→250 rad/s ou ±π/2 rad) |
 |---|---|---|
-| m1 | PI `C(z) = 0,01007 (z − 0,357)/(z − 1)` | acomodação (5 %) ≈ 0,14 s, sobressinal ≈ 2 %, erro em regime < 1 rad/s |
+| m1 | PI anterior `C(z) = 0,01007 (z − 0,357)/(z − 1)` | acomodação (5 %) ≈ 0,14 s, sobressinal ≈ 2 %, erro em regime < 1 rad/s |
 | m3 | EE `u = −0,00669 ω + 0,295 ∫e` | acomodação ≈ 0,16 s, sobressinal ≈ 2 %, erro < 1 rad/s |
-| m2 | Avanço `C(z) = 0,897 (z − 0,357)/z` | rápido (≈ 0,1 s), mas **para onde o atrito deixar**: erro de 0 a 0,4 rad |
+| m2 | Avanço anterior `C(z) = 0,897 (z − 0,357)/z` | rápido (≈ 0,1 s), mas **para onde o atrito deixar**: erro de 0 a 0,4 rad |
 | m4 | EE `u = 0,65 (r − θ) − 0,0096 ω + 2,06 ∫e` | o integrador leva o erro a 0,05–0,1 rad, mas devagar (≈ 1–2 s) |
 
 Na **velocidade**, simulação e bancada praticamente coincidem. Na **posição**, o resultado é

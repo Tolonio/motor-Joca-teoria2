@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import planta as P
-from compara import CV, CP, ZM, ZS, EEVel, EEPos, LGRPos
+from compara import CV_ANTIGO as CV, CP_ANTIGO as CP, ZM, ZS, EEVel, EEPos, LGRPos
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DADOS = os.path.join(AQUI, "..", "dados")

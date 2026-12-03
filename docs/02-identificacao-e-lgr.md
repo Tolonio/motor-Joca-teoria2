@@ -70,31 +70,28 @@ z = 0, que é o atraso de "meia amostra" da medida por média.
 
 ## 2.4 Controle de velocidade: PI discreto (modo m1)
 
-**Estrutura:**  `C(z) = Kc (z − zc)/(z − 1)`
+> **Projeto atual (especificações do trabalho: ts ≈ 0,2 s, Mp ≤ 10 %):** o passo a passo, com as
+> condições de ângulo e de módulo, está em [00-trabalho-etapa1.md §4](00-trabalho-etapa1.md#4-parte-1-controle-de-velocidade-pi-pelo-lgr).
 
-* **Polo em z = 1 (integrador):** zera o erro em regime para degrau e rejeita perturbações
-  constantes (como o atrito).
-* **Zero em zc = a = 0,357:** cancela o polo da planta. O LGR fica só com os polos em 0 e 1, e a
-  escolha do ganho fica simples.
-
-**Escolha de Kc:** pelo LGR, escolhemos o ganho que coloca o polo dominante em **z = 0,62**, o que
-equivale a uma constante de tempo de −Ts/ln(0,62) ≈ 42 ms e a uma acomodação de ≈ 0,13 s, sem
-sobressinal (polos reais).
+**Estrutura:**  `C(z) = Kc (z − zc)/(z − 1)`. O polo em z = 1 (integrador) zera o erro em regime
+para degrau e rejeita perturbações constantes, como o atrito. O zero zc e o ganho Kc saem das
+condições de ângulo e de módulo do LGR no polo desejado z = 0,573 ± 0,348j.
 
 ![LGR velocidade](figuras/lgr_velocidade.png)
 
 ```
-Kc = 0,01007     polos de malha fechada: 0,62 ; 0,203 ; (0,357 cancelado)
-C(z) = 0,01007 (z − 0,357)/(z − 1)   ->   comando:  cv 0.010070,-0.003592,0,-1,0
+C(z) = 0,01068 (z − 0,0774)/(z − 1)    polos MF: 0,573 ± 0,348j ; 0,023
+simulação linear: Mp = 9,9 %, ts = 0,18 s       ->   comando:  cv 0.010684,-0.000827,0,-1,0
 ```
 
 **Como C(z) vira o comando `cv`:** dividindo por z, `C(z) = (b0 + b1 z⁻¹)/(1 + a1 z⁻¹)` com
 `b0 = Kc`, `b1 = −Kc·zc` e `a1 = −1`. No firmware isso é a equação a diferenças
 `u[k] = u[k−1] + b0 e[k] + b1 e[k−1]`.
 
-> **Validação curiosa:** o PI que estava no firmware original da bancada era
-> `u[k] = u[k−1] + 0,01 e[k] − 0,0035 e[k−1]`, praticamente o mesmo que saiu deste projeto. Isso
-> indica que o modelo identificado está certo.
+> **Projeto anterior** (usado nos ensaios gravados em `dados/resultado_m1*.csv`): zero cancelando o
+> polo da planta, `C(z) = 0,01007 (z − 0,357)/(z − 1)`, polo dominante real em z = 0,62
+> (ts ≈ 0,13 s, sem sobressinal). Ele era praticamente igual ao PI do firmware original da bancada,
+> `u[k] = u[k−1] + 0,01 e[k] − 0,0035 e[k−1]`, o que validou o modelo identificado.
 
 **Anti-windup:** quando u satura em ±12 V, o firmware guarda o valor **já saturado** em `u[k−1]`.
 Assim o integrador não acumula um valor que o motor não consegue aplicar e não há "estouro" na
@@ -102,27 +99,25 @@ volta.
 
 ## 2.5 Controle de posição: compensador de avanço (modo m2)
 
-A planta de posição já tem um integrador (polo em z = 1). Por isso um simples ganho já daria erro
-zero para degrau *no modelo linear*. O que limita a velocidade de resposta é o polo em z = a.
+> **Projeto atual:** passo a passo em [00-trabalho-etapa1.md §5](00-trabalho-etapa1.md#5-parte-2-controle-de-posição-avanço-pelo-lgr).
 
-**Estrutura:**  `C(z) = Kc (z − a)/(z − p)`, com p = 0
-
-* o zero cancela o polo da planta em a = 0,357;
-* o polo do compensador em p = 0 (mais rápido) o substitui. É um **avanço de fase**: a resposta fica
-  mais rápida sem perder amortecimento.
-
-**Escolha de Kc:** pelo LGR, o ganho que dá **ζ = 0,7** (curvas pontilhadas de ζ constante).
+A planta de posição já tem um integrador (polo em z = 1), então o erro ao degrau já é zero no
+modelo linear. **Estrutura:** `C(z) = Kc (z − a)/(z − p)`: o zero cancela o polo da planta em
+a = 0,357, e o polo p e o ganho Kc saem das condições de ângulo e de módulo no polo desejado.
 
 ![LGR posição](figuras/lgr_posicao.png)
 
 ```
-Kc = 0,897    polos: 0,342 ± 0,327j  (≡ s = −37 ± 38j: ωn ≈ 53 rad/s, ζ = 0,70, ts ≈ 0,11 s)
-C(z) = 0,897 (z − 0,357)/z    ->   comando:  cp 0.897,-0.319938,0,0,0
+C(z) = 0,5045 (z − 0,3567)/(z − 0,3232)    polos MF: 0,573 ± 0,348j
+simulação linear: Mp = 9,9 %, ts = 0,18 s       ->   comando:  cp 0.504454,-0.179926,0,-0.323230,0
 ```
+
+> **Projeto anterior** (ensaios `dados/resultado_m2*.csv`): `C(z) = 0,897 (z − 0,357)/z`, ζ = 0,7,
+> ts ≈ 0,11 s.
 
 ## 2.6 O atrito seco e a compensação
 
-Com Kc = 0,897 V/rad, um erro de 1 rad gera só 0,9 V, bem abaixo dos ~3 V que vencem o atrito. Sem
+Com Kc ≈ 0,5 V/rad, um erro de 1 rad gera só 0,5 V, bem abaixo dos ~3 V que vencem o atrito. Sem
 compensação o motor pararia muito antes do alvo. Por isso o firmware:
 
 1. soma **`zm` = 3,0 V** no sentido de u quando o motor está girando e **`zs` = 4,0 V** quando está
@@ -142,9 +137,9 @@ referência gravada**.
 
 ![comparação](figuras/comparacao_bancada.png)
 
-* **Velocidade (m1):** simulação e bancada praticamente coincidem: acomodação ≈ 0,14 s, sobressinal
+* **Velocidade (m1, projeto anterior):** simulação e bancada praticamente coincidem: acomodação ≈ 0,14 s, sobressinal
   ≈ 2 %, erro em regime < 1 rad/s.
-* **Posição (m2):** rápida, mas cada degrau para num ponto diferente (erro de 0 a 0,4 rad). O
+* **Posição (m2, projeto anterior):** rápida, mas cada degrau para num ponto diferente (erro de 0 a 0,4 rad). O
   atrito estático desta bancada **varia com o ângulo do eixo**, e o avanço não tem integrador para
   corrigir o erro que sobra. Esse ponto se resolve na Etapa 2.
 
