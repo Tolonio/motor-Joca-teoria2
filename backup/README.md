@@ -8,7 +8,9 @@ Lido do Arduino em 2026-11-24 com avrdude (`-c arduino -b 57600`) e verificado b
 | `firmware_original.bin` | Mesma imagem em binário |
 | `firmware_original.asm` | Desmontagem (avr-objdump) |
 
-> Não é possível recuperar o código-fonte em C, só o binário compilado.
+> Não é possível recuperar o código-fonte em C a partir do binário. **Mas o fonte apareceu depois:** é o
+> `motor.ino` do professor, em [codigo_professor/](codigo_professor/). O binário bate com ele na versão
+> para LGT8F (ver [docs/06 §6.4](../docs/06-codigo-do-professor.md#64-o-que-o-binário-da-bancada-confirma)).
 
 ## Restaurar o firmware original
 
@@ -32,3 +34,6 @@ $AD/avrdude -C $AD/avrdude.conf -p atmega328p -c arduino -P /dev/ttyACM1 -b 5760
   `a`/`f` (liga/desliga uma flag), `l`/`d` (outra flag), `-`.
   Parece seguir este padrão: `r` = referência, `s`/`S` = parâmetros, `p` = parar,
   `a`/`f` = abrir/fechar a malha, `l`/`d` = ligar/desligar.
+  **Confirmado pelo fonte:** `r` = referência constante, `s`/`S` = patamares da onda quadrada,
+  `t` = período da referência [ms], `p` = referência pelo **potenciômetro** (não é "parar"),
+  `a`/`f` = malha aberta/fechada, `l`/`d` = motor ligado/desligado. As colunas da serial são `r,u,ω`.

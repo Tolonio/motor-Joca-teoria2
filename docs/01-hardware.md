@@ -6,8 +6,10 @@ e como aciona o motor por PWM**.
 ![circuito](circuito.svg)
 
 > A pinagem acima foi **extraída do firmware original** da bancada (engenharia reversa do `.hex`,
-> ver [backup/README.md](../backup/README.md)) e confirmada nos ensaios. O modelo da ponte H e a
-> forma como o potenciômetro está ligado não aparecem no código: confira na bancada.
+> ver [backup/README.md](../backup/README.md)) e confirmada nos ensaios. Depois apareceu o
+> **código-fonte do professor**, que confirma essa pinagem e indica a ponte H **L293**: ver
+> [06-codigo-do-professor.md](06-codigo-do-professor.md). Este documento descreve o **nosso**
+> firmware; a explicação do 3.1 sobre o código-base está no 06.
 
 ## 1.1 Componentes e ligações
 

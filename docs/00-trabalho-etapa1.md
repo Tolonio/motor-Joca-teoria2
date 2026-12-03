@@ -65,8 +65,9 @@ python figuras_etapa1.py ../dados/etapa1_vel.csv ../dados/etapa1_pos_rampa.csv  
 |---|---|
 | 2. Modelo do motor (função de transferência a partir das equações) | [§1](#1-modelo-do-motor-cc-seção-2) |
 | 2. Simplificação para 1ª ordem (velocidade) e 2ª ordem (posição) | [§1.3](#13-redução-de-ordem-por-que-vale) |
-| 3.1.1 Leitura do encoder e do potenciômetro | [01-hardware.md §1.2, §1.4, §1.5](01-hardware.md#12-encoder-em-quadratura-posição-e-velocidade) |
-| 3.1.2 Acionamento por ponte H e PWM | [01-hardware.md §1.3](01-hardware.md#13-acionamento-do-motor-por-pwm) |
+| 3.1 Código-base do professor (encoder, potenciômetro, ponte H, PWM) | [06-codigo-do-professor.md](06-codigo-do-professor.md) |
+| 3.1.1 Leitura do encoder e do potenciômetro (nosso firmware) | [01-hardware.md §1.2, §1.4, §1.5](01-hardware.md#12-encoder-em-quadratura-posição-e-velocidade) |
+| 3.1.2 Acionamento por ponte H e PWM (nosso firmware) | [01-hardware.md §1.3](01-hardware.md#13-acionamento-do-motor-por-pwm) |
 | 3.2 Período de amostragem T | [§2](#2-período-de-amostragem-t--20-ms) |
 | 3.2 Discretização ZOH (velocidade) | [§3](#3-discretização-com-zoh) |
 | 3.2 Projeto pelo LGR (velocidade) | [§4](#4-parte-1-controle-de-velocidade-pi-pelo-lgr) |

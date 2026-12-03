@@ -39,6 +39,7 @@ ganho **pela serial, sem recompilar**, usando o painel gráfico (`interface/pain
    - [docs/02-identificacao-e-lgr.md](docs/02-identificacao-e-lgr.md): **Etapa 1** passo a passo
    - [docs/03-espaco-de-estados.md](docs/03-espaco-de-estados.md): **Etapa 2** passo a passo
    - [docs/04-github.md](docs/04-github.md): como versionar e publicar este projeto no GitHub
+   - [docs/06-codigo-do-professor.md](docs/06-codigo-do-professor.md): **código-base do professor (`motor.ino`) explicado para o item 3.1**, comparação com o nosso firmware e o que há no Drive da disciplina
 
 ---
 
