@@ -18,7 +18,7 @@ from planta import carrega
 
 # ---------- ganhos que estavam na bancada ----------
 # Atuais (lgr.py com ts = 0,2 s e Mp = 10 %, padrões do firmware desde 2026-12-03):
-CV = ([0.010684, -0.000827, 0], [1, -1.0, 0])         # cv b0,b1,b2,a1,a2
+CV = ([0.009890, -0.000765, 0], [1, -1.0, 0])         # cv b0,b1,b2,a1,a2 (PI reajustado, K = 50,5)
 CP = ([0.504454, -0.179926, 0], [1, -0.323230, 0])    # cp
 # Antigos: usados nos ensaios dados/resultado_m1*.csv e resultado_m2*.csv (até 2026-12-02)
 CV_ANTIGO = ([0.010070, -0.003592, 0], [1, -1.0, 0])

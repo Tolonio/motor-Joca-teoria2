@@ -754,6 +754,8 @@ Os detalhes e o *porquê* de cada escolha estão em [docs/](docs/).
 > | m1 | PI `C(z) = 0,00989 (z − 0,0774)/(z − 1)` (reajustado para K = 50,5) | ts(5 %) ≈ 0,16 s, Mp médio 10,5 %, erro < 1 passo do encoder |
 > | m2 | Avanço `C(z) = 0,5045 (z − 0,3567)/(z − 0,3232)` + rampa `zr 10` | ts ≈ 0,1 s, Mp médio 4,7 %, erro ≤ 0,05 rad |
 >
+> Esses são os padrões do firmware gravado na placa.
+>
 > Detalhes, figuras e interpretação em [docs/00-trabalho-etapa1.md](docs/00-trabalho-etapa1.md#b-o-que-foi-feito-e-os-resultados).
 > A tabela abaixo é dos controladores **anteriores**.
 
@@ -791,7 +793,7 @@ Uma linha por comando, terminada em Enter (o painel faz isso por você).
 | `ob L1,L2` / `oe 0\|1` | ganhos do observador / desliga-liga o observador |
 | `pl K,tau` | modelo da planta usado pelo observador |
 | `zm V` / `zs V` | compensação de atrito girando / parado |
-| `zr V/s` | rampa de partida: com o motor preso, a compensação sobe zr V/s (até 7 V); 0 desliga |
+| `zr V/s` | rampa de partida: com o motor preso, a compensação sobe zr V/s (até 7 V); 0 desliga. Padrão: 10 (desde 2026-12-03; os ensaios antigos de m2/m4 foram feitos com 0) |
 | `bp rad` | banda morta do erro de posição |
 | `pc a0,meio,a1,zona` | calibração do potenciômetro: leituras numa ponta, no meio físico e na outra ponta, e zona neutra ([detalhes](#calibração-do-potenciômetro)) |
 | `pa` | mostra a leitura bruta do potenciômetro (0…4095), para calibrar |

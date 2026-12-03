@@ -294,10 +294,12 @@ da banda de ±0,1 rad. Ver [02 §2.6](02-identificacao-e-lgr.md#26-o-atrito-seco
 
 ## 6. Simulação e implementação na bancada
 
-Os gráficos de simulação estão no §4 e no §5. Os novos controladores são o padrão do firmware em
-`src/main.cpp`, mas **a placa não foi regravada**: gravar apaga a calibração do potenciômetro salva
-nela. Os ganhos foram enviados pela serial, no começo de cada ensaio. Cada conexão reinicia a placa
-e ela volta aos ganhos gravados, por isso os comandos `cv`/`cp`/`zr` vão junto:
+Os gráficos de simulação estão no §4 e no §5. Os ensaios de 2026-12-03 foram feitos enviando os
+ganhos pela serial no começo de cada ensaio, já que cada conexão reinicia a placa. Depois deles, os
+valores finais (PI reajustado do §6.3, avanço do §5 e rampa `zr 10`) viraram o **padrão do
+firmware**, que foi gravado na placa. A calibração do potenciômetro gravada era igual aos padrões do
+código (`pc 0,2032,4064,0.03`), então nada se perdeu. Para repetir os ensaios exatamente como foram
+feitos:
 
 ```bash
 cd projeto

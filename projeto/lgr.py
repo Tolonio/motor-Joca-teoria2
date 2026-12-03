@@ -40,6 +40,8 @@ MP_ESPEC = 0.10       # sobressinal máximo
 ZM = 3.0              # compensação de atrito com o motor girando (comando zm)
 ZS = 4.0              # compensação com o motor parado (comando zs)
 BANDA = 0.10          # banda morta do erro de posição (comando bp)
+ZR = 10.0             # rampa de partida da posição (comando zr), ver docs/00 §6.2
+K_REAJUSTE = 50.5     # K medido no ensaio de 2026-12-03 (u em regime), usado no PI do firmware
 
 
 def polo_desejado(ts=TS_ESPEC, mp=MP_ESPEC, T=P.TS):
@@ -204,12 +206,18 @@ if __name__ == "__main__":
         ax2 = ax[2].twinx(); ax2.plot(sim["t"], sim["u"], c="C2", alpha=.5); ax2.set_ylabel("u [V] (PWM)", color="C2")
         fig.tight_layout(); fig.savefig(os.path.join(FIG, arq), dpi=120)
 
+    dr = projeto(K_REAJUSTE, P.TAU, zd)
+    print(f"\nPI reajustado para K = {K_REAJUSTE} (motor no ensaio de 2026-12-03, padrão do firmware):")
+    print(f"  C(z) = {dr['Kv']:.5f} (z - {dr['zc']:.4f})/(z - 1)")
+
     print("\nComandos para a bancada (cole na interface ou no monitor serial):")
-    print("  cv " + P.comando_cz(d['bv'], d['av']))
+    print("  cv " + P.comando_cz(dr['bv'], dr['av']) + "   (PI reajustado; com K identificado: cv "
+          + P.comando_cz(d['bv'], d['av']) + ")")
     print("  cp " + P.comando_cz(d['bp'], d['ap']))
     print("  zm %.2f" % ZM)
     print("  zs %.2f" % ZS)
     print("  bp %.2f" % BANDA)
+    print("  zr %.1f" % ZR)
 
     if os.environ.get("SEM_JANELA") is None:
         plt.show()

@@ -85,7 +85,7 @@ const float POT_POS = PI;        // m2/m4: ±π rad (±meia volta)
 struct CtrlZ { float b0, b1, b2, a1, a2; };
 
 // Padrões calculados por projeto/lgr.py
-CtrlZ ctrlVel = { 0.010684f, -0.000827f, 0.0f, -1.0f, 0.0f };   // PI de velocidade (lgr.py: ts 0,2 s, Mp 10 %)
+CtrlZ ctrlVel = { 0.009890f, -0.000765f, 0.0f, -1.0f, 0.0f };   // PI de velocidade (lgr.py: ts 0,2 s, Mp 10 %, K = 50,5)
 CtrlZ ctrlPos = { 0.504454f, -0.179926f, 0.0f, -0.323230f, 0.0f }; // avanço de posição (lgr.py: ts 0,2 s, Mp 10 %)
 
 // Espaço de estados
@@ -101,7 +101,7 @@ bool  observadorLigado = false;   // ver docs: atrito estático atrapalha o obse
 
 float zonaMorta = 3.0f;   // V somados a |u| para vencer o atrito seco
 float atritoEstatico = 4.0f;  // V usados no lugar de zm quando o motor está parado (0 = igual a zm)
-float rampaPartida = 0.0f;    // V/s: quanto a tensão de partida sobe enquanto o motor segue preso
+float rampaPartida = 10.0f;   // V/s: quanto a tensão de partida sobe enquanto o motor segue preso
 const float ZS_MAX = 7.0f;    // limite da rampa de partida
 uint16_t nParado = 0;         // amostras seguidas com o motor preso
 float bandaPos = 0.10f;    // |erro| (rad) abaixo do qual o controle de posição desliga
